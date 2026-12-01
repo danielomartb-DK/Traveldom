@@ -56,8 +56,8 @@ export function Header() {
       }`}
     >
       <div
-        className={`mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 transition-all duration-300 ${
-          isCompact ? "py-2.5" : "py-3.5"
+        className={`mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8 transition-all duration-300 ${
+          isCompact ? "py-2.5" : "py-3.5 sm:py-4"
         }`}
       >
         {/* Logo */}
@@ -80,7 +80,7 @@ export function Header() {
               fill
               sizes="44px"
               className="object-contain p-0.5"
-              priority
+              preload
             />
           </div>
           <div className="flex flex-col leading-tight">
@@ -105,10 +105,10 @@ export function Header() {
           </div>
         </a>
 
-        {/* Navegación Desktop con estado activo */}
+        {/* Navegación Desktop con estado activo y subrayado dorado discreto */}
         <nav
           aria-label="Navegación principal"
-          className="hidden lg:flex items-center gap-7"
+          className="hidden lg:flex items-center gap-8"
         >
           {siteConfig.navLinks.map((item) => {
             const isActive = activeHref === item.href;
@@ -117,11 +117,11 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative py-1 text-sm font-medium transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all ${
+                className={`relative py-1.5 text-sm font-medium transition-colors after:absolute after:bottom-0 after:left-0 after:h-[2px] after:rounded-full after:transition-all after:duration-200 ${
                   isCompact || mobileOpen
                     ? isActive
-                      ? "text-[#0E9AA7] font-semibold after:w-full after:bg-[#0E9AA7]"
-                      : "text-[#1a2433] hover:text-[#0E9AA7] after:w-0 hover:after:w-full after:bg-[#0E9AA7]"
+                      ? "text-[#102D52] font-semibold after:w-full after:bg-[#C9A66B]"
+                      : "text-[#1a2433] hover:text-[#102D52] after:w-0 hover:after:w-full after:bg-[#C9A66B]"
                     : isActive
                       ? "text-white font-semibold after:w-full after:bg-[#E3B963]"
                       : "text-white/90 hover:text-white after:w-0 hover:after:w-full after:bg-[#E3B963]"
@@ -139,10 +139,10 @@ export function Header() {
             href="#contacto"
             variant={isCompact || mobileOpen ? "oscuro" : "secundario"}
             intensity="completa"
-            className={`hidden sm:inline-flex !px-5 !py-2.5 !min-h-[42px] !text-sm ${
+            className={`hidden sm:inline-flex !px-5 !py-2 !min-h-[42px] !text-sm ${
               isCompact || mobileOpen
                 ? ""
-                : "!border-white/50 !bg-white/12 !text-white backdrop-blur-md hover:!bg-white/22 hover:!border-white"
+                : "!border !border-white/60 !bg-[#061830]/20 !text-white !font-medium !shadow-none backdrop-blur-xs hover:!bg-white/15 hover:!border-white"
             }`}
           >
             Cotiza tu viaje
