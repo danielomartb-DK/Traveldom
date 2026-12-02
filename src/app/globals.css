@@ -150,12 +150,45 @@ textarea:focus-visible {
   animation: heroFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Desplazamiento moderado de 24 px hacia arriba del bloque principal del hero en pantallas >= 1024x800 */
-@media (min-width: 1024px) and (min-height: 800px) {
-  .hero-main-block {
-    padding-top: 0;
-    padding-bottom: 3rem;
+/* Capas de degradado optimizadas del Hero: contraste legible a la izquierda y costa derecha luminosa */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(5, 24, 48, 0.82) 0%,
+    rgba(5, 24, 48, 0.67) 25%,
+    rgba(5, 24, 48, 0.34) 45%,
+    rgba(5, 24, 48, 0.1) 65%,
+    rgba(5, 24, 48, 0) 85%
+  );
+}
+
+@media (max-width: 639px) {
+  .hero-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(5, 24, 48, 0.74) 0%,
+      rgba(5, 24, 48, 0.54) 44%,
+      rgba(5, 24, 48, 0.18) 68%,
+      rgba(5, 24, 48, 0.74) 100%
+    );
   }
+}
+
+.hero-top-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 24, 48, 0.46) 0%,
+    rgba(5, 24, 48, 0.12) 18%,
+    rgba(5, 24, 48, 0) 30%
+  );
 }
 
 /* Animación de checkmark al confirmar envío de formulario */
