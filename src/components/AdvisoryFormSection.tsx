@@ -9,6 +9,7 @@ import {
   AlertCircle,
   ShieldCheck,
   ExternalLink,
+  ChevronDown,
 } from "lucide-react";
 import { WhatsAppIcon, GmailIcon } from "./SocialIcons";
 import { buildMailtoUrl, buildWhatsAppUrl, siteConfig } from "@/config/site";
@@ -35,7 +36,18 @@ interface AdvisoryFormSectionProps {
   ) => void;
 }
 
-type FormErrors = Partial<Record<keyof AdvisoryFormState, string>>;
+type FormErrorKey = keyof AdvisoryFormState | "contact";
+type FormErrors = Partial<Record<FormErrorKey, string>>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_CHARS_PATTERN = /^[+\d\s().-]+$/;
+
+export function isValidInternationalPhone(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || !PHONE_CHARS_PATTERN.test(trimmed)) return false;
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15;
+}
 
 export function AdvisoryFormSection({
   form,
@@ -44,89 +56,105 @@ export function AdvisoryFormSection({
   const [errors, setErrors] = useState<FormErrors>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [additionalToggled, setAdditionalToggled] = useState<boolean | null>(null);
 
-  /** Validates a single field and merges the result into errors */
-  const validateField = <K extends keyof AdvisoryFormState>(
-    field: K,
-    value: AdvisoryFormState[K]
+  const hasPrefilledOptional = Boolean(
+    form.destination.trim() || form.country.trim()
+  );
+  const showAdditional = additionalToggled ?? hasPrefilledOptional;
+
+  const validateSingleContactField = (
+    field: "email" | "whatsapp",
+    value: string
   ): string | undefined => {
-    if (field === "email") {
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-      if (!emailPattern.test(String(value).trim())) {
-        return "Ingresa un correo electrónico válido.";
-      }
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+
+    if (field === "email" && !EMAIL_PATTERN.test(trimmed)) {
+      return "Ingresa un correo electrónico válido (ejemplo: nombre@dominio.com).";
     }
-    if (field === "whatsapp") {
-      const digits = String(value).replace(/\D/g, "");
-      if (digits.length < 8 || digits.length > 15) {
-        return "Ingresa un número de WhatsApp válido con código de área o país (8 a 15 dígitos).";
-      }
+    if (field === "whatsapp" && !isValidInternationalPhone(trimmed)) {
+      return "Ingresa un número válido (7 a 15 dígitos; puede incluir +, espacios, guiones o paréntesis).";
     }
     return undefined;
   };
 
-  const handleBlur = <K extends keyof AdvisoryFormState>(field: K) => {
-    const error = validateField(field, form[field]);
-    if (error) {
-      setErrors((prev) => ({ ...prev, [field]: error }));
-    }
+  const handleBlur = (field: "email" | "whatsapp") => {
+    const error = validateSingleContactField(field, form[field]);
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (error) {
+        next[field] = error;
+      } else {
+        delete next[field];
+      }
+      return next;
+    });
   };
 
   const validate = (): FormErrors => {
     const nextErrors: FormErrors = {};
 
-    if (form.fullName.trim().length < 3) {
-      nextErrors.fullName = "Ingresa tu nombre completo (mínimo 3 caracteres).";
+    if (form.fullName.trim().length < 2) {
+      nextErrors.fullName = "Ingresa tu nombre completo.";
     }
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (!emailPattern.test(form.email.trim())) {
-      nextErrors.email = "Ingresa un correo electrónico válido.";
-    }
+    const emailTrim = form.email.trim();
+    const whatsappTrim = form.whatsapp.trim();
 
-    const digits = form.whatsapp.replace(/\D/g, "");
-    if (digits.length < 8 || digits.length > 15) {
-      nextErrors.whatsapp =
-        "Ingresa un número de WhatsApp válido con código de área o país (8 a 15 dígitos).";
-    }
+    if (!emailTrim && !whatsappTrim) {
+      nextErrors.contact =
+        "Indica un correo electrónico o un número de WhatsApp para que podamos contactarte.";
+    } else {
+      const emailErr = validateSingleContactField("email", emailTrim);
+      if (emailErr) nextErrors.email = emailErr;
 
-    if (form.country.trim().length < 2) {
-      nextErrors.country = "Indica tu país de residencia actual.";
+      const whatsappErr = validateSingleContactField("whatsapp", whatsappTrim);
+      if (whatsappErr) nextErrors.whatsapp = whatsappErr;
     }
 
     if (!form.service.trim()) {
       nextErrors.service = "Selecciona el servicio de tu interés.";
     }
 
-    if (form.destination.trim().length < 2) {
-      nextErrors.destination = "Indica el destino de tu viaje o trámite.";
-    }
-
-    if (form.description.trim().length < 15) {
-      nextErrors.description =
-        "Describe brevemente tu solicitud (mínimo 15 caracteres).";
+    if (!form.description.trim()) {
+      nextErrors.description = "Cuéntanos brevemente qué necesitas.";
     }
 
     if (!form.acceptPrivacy) {
       nextErrors.acceptPrivacy =
-        "Debes aceptar el tratamiento de datos y la política de privacidad para continuar.";
+        "Debes aceptar la Política de privacidad y el Tratamiento de datos para continuar.";
     }
 
     return nextErrors;
   };
 
   const buildStructuredMessage = (): string => {
-    return [
+    const lines: string[] = [
       "Hola, equipo de Traveldom Soluciones. Solicito asesoría con los siguientes datos:",
       "",
       `• Nombre completo: ${form.fullName.trim()}`,
-      `• Correo electrónico: ${form.email.trim()}`,
-      `• WhatsApp de contacto: ${form.whatsapp.trim()}`,
-      `• País de residencia: ${form.country.trim()}`,
-      `• Servicio de interés: ${form.service}`,
-      `• Destino: ${form.destination.trim()}`,
-      `• Descripción de la solicitud: ${form.description.trim()}`,
-    ].join("\n");
+    ];
+
+    if (form.whatsapp.trim()) {
+      lines.push(`• WhatsApp de contacto: ${form.whatsapp.trim()}`);
+    }
+    if (form.email.trim()) {
+      lines.push(`• Correo electrónico: ${form.email.trim()}`);
+    }
+
+    lines.push(`• Servicio de interés: ${form.service.trim()}`);
+
+    if (form.country.trim()) {
+      lines.push(`• País de residencia: ${form.country.trim()}`);
+    }
+    if (form.destination.trim()) {
+      lines.push(`• Destino: ${form.destination.trim()}`);
+    }
+
+    lines.push(`• Mensaje: ${form.description.trim()}`);
+
+    return lines.join("\n");
   };
 
   const handleFieldChange = <K extends keyof AdvisoryFormState>(
@@ -134,10 +162,13 @@ export function AdvisoryFormSection({
     value: AdvisoryFormState[K]
   ) => {
     onChangeForm(field, value);
-    if (errors[field]) {
+    if (errors[field] || ((field === "email" || field === "whatsapp") && errors.contact)) {
       setErrors((prev) => {
         const updated = { ...prev };
         delete updated[field];
+        if (field === "email" || field === "whatsapp") {
+          delete updated.contact;
+        }
         return updated;
       });
     }
@@ -153,7 +184,7 @@ export function AdvisoryFormSection({
       setErrors(validationErrors);
       setIsSuccess(false);
       setStatusMessage(
-        "Por favor corrige los campos señalados antes de abrir el canal de envío."
+        "Por favor revisa los campos señalados para preparar tu consulta."
       );
       return;
     }
@@ -166,7 +197,7 @@ export function AdvisoryFormSection({
       window.open(whatsappUrl, "_blank", "noopener,noreferrer");
       setIsSuccess(true);
       setStatusMessage(
-        "¡Gracias! Tu mensaje ha sido preparado. Se abrirá WhatsApp para completar el envío."
+        "Se abrió WhatsApp con tu mensaje preparado. Revísalo y envíalo desde allí."
       );
       return;
     }
@@ -178,14 +209,14 @@ export function AdvisoryFormSection({
     window.location.href = mailtoUrl;
     setIsSuccess(true);
     setStatusMessage(
-      "¡Gracias! Se ha preparado el borrador en tu cliente de correo electrónico. Envía el mensaje para completar tu solicitud."
+      "Se abrió tu aplicación de correo con el mensaje preparado. Revísalo y envíalo desde allí."
     );
   };
 
   return (
     <section
       id="contacto"
-      className="w-full bg-gradient-to-b from-[#E5F6F8] to-[#F4F9FA] section-pad scroll-mt-20"
+      className="w-full bg-gradient-to-b from-[#E5F6F8] to-[#F4F9FA] section-pad pb-24 sm:pb-[clamp(2rem,1.65rem+1.25vw,3.25rem)] scroll-mt-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealOnScroll className="mx-auto max-w-2xl text-center">
@@ -196,8 +227,8 @@ export function AdvisoryFormSection({
             Solicita asesoría o cotiza tu viaje
           </h2>
           <p className="mt-3 text-base text-slate-600 sm:text-[1.0625rem]">
-            Completa tus datos para enviar tu consulta directamente por WhatsApp o
-            correo electrónico a nuestros asesores.
+            Completa tus datos esenciales para iniciar una conversación por
+            WhatsApp o correo electrónico con nuestros asesores.
           </p>
         </RevealOnScroll>
 
@@ -301,7 +332,7 @@ export function AdvisoryFormSection({
             </div>
           </RevealOnScroll>
 
-          {/* Formulario de solicitud de asesoría */}
+          {/* Formulario simplificado de solicitud de asesoría */}
           <RevealOnScroll variant="right" className="lg:col-span-7" delayMs={100}>
             <form
               noValidate
@@ -314,15 +345,14 @@ export function AdvisoryFormSection({
               <h3 className="font-[family-name:var(--font-poppins)] text-xl font-bold text-white">
                 Formulario de solicitud de asesoría
               </h3>
-              <p className="mt-1 text-xs text-[#EAF4FC]/80">
-                Todos los campos marcados con <span className="text-rose-300">*</span>{" "}
-                son obligatorios. Al enviar se abrirá WhatsApp o tu correo con la
-                información lista para remitir.
+              <p className="mt-1 text-xs leading-relaxed text-[#EAF4FC]/80">
+                Los campos marcados con <span className="text-rose-300">*</span>{" "}
+                son obligatorios.
               </p>
 
-              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {/* Nombre completo */}
-                <div className="sm:col-span-2">
+              <div className="mt-6 space-y-5">
+                {/* 1. Nombre completo */}
+                <div>
                   <label
                     htmlFor="fullName"
                     className="block text-sm font-medium text-[#EAF4FC]"
@@ -333,6 +363,7 @@ export function AdvisoryFormSection({
                     id="fullName"
                     name="fullName"
                     type="text"
+                    required
                     autoComplete="name"
                     value={form.fullName}
                     onChange={(e) => handleFieldChange("fullName", e.target.value)}
@@ -348,122 +379,140 @@ export function AdvisoryFormSection({
                   {errors.fullName && (
                     <p
                       id="error-fullName"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-rose-300"
+                      role="alert"
+                      className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-300"
                     >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{errors.fullName}</span>
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Error: {errors.fullName}</span>
                     </p>
                   )}
                 </div>
 
-                {/* Correo electrónico */}
-                <div>
-                  <label
-                    htmlFor="email"
-                    className="block text-sm font-medium text-[#EAF4FC]"
+                {/* 2. Bloque de contacto */}
+                <fieldset
+                  aria-describedby={
+                    errors.contact ? "contact-help error-contact" : "contact-help"
+                  }
+                  className={`rounded-xl border p-4 sm:p-5 ${
+                    errors.contact
+                      ? "border-rose-400/70 bg-rose-950/20"
+                      : "border-white/15 bg-white/[0.04]"
+                  }`}
+                >
+                  <legend className="px-1.5 font-[family-name:var(--font-poppins)] text-sm font-semibold text-white">
+                    ¿Cómo podemos contactarte? <span className="text-rose-300">*</span>
+                  </legend>
+                  <p
+                    id="contact-help"
+                    className="text-xs leading-relaxed text-[#EAF4FC]/80"
                   >
-                    Correo electrónico <span className="text-rose-300">*</span>
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    value={form.email}
-                    onChange={(e) => handleFieldChange("email", e.target.value)}
-                    onBlur={() => handleBlur("email")}
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? "error-email" : undefined}
-                    placeholder="correo@ejemplo.com"
-                    className={`mt-1.5 block w-full rounded-md border px-3.5 py-2.5 text-sm text-[#1a2433] shadow-2xs transition-colors ${
-                      errors.email
-                        ? "border-rose-400 bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-400/30"
-                        : "border-white/20 bg-white focus:border-[#E3B963] focus:outline-none focus:ring-2 focus:ring-[#E3B963]/30"
-                    }`}
-                  />
-                  {errors.email && (
+                    Indica tu WhatsApp o tu correo electrónico. Puedes completar ambos.
+                  </p>
+
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {/* Número de WhatsApp */}
+                    <div>
+                      <label
+                        htmlFor="whatsapp"
+                        className="block text-sm font-medium text-[#EAF4FC]"
+                      >
+                        WhatsApp
+                      </label>
+                      <input
+                        id="whatsapp"
+                        name="whatsapp"
+                        type="tel"
+                        autoComplete="tel"
+                        inputMode="tel"
+                        value={form.whatsapp}
+                        onChange={(e) => handleFieldChange("whatsapp", e.target.value)}
+                        onBlur={() => handleBlur("whatsapp")}
+                        aria-invalid={Boolean(errors.whatsapp || errors.contact)}
+                        aria-describedby={
+                          [
+                            errors.whatsapp ? "error-whatsapp" : "",
+                            errors.contact ? "error-contact" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ") || undefined
+                        }
+                        placeholder="Ej. +1 809 555 0100"
+                        className={`mt-1.5 block w-full rounded-md border px-3.5 py-2.5 text-sm text-[#1a2433] shadow-2xs transition-colors ${
+                          errors.whatsapp || errors.contact
+                            ? "border-rose-400 bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-400/30"
+                            : "border-white/20 bg-white focus:border-[#E3B963] focus:outline-none focus:ring-2 focus:ring-[#E3B963]/30"
+                        }`}
+                      />
+                      {errors.whatsapp && (
+                        <p
+                          id="error-whatsapp"
+                          role="alert"
+                          className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-300"
+                        >
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Error: {errors.whatsapp}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Correo electrónico */}
+                    <div>
+                      <label
+                        htmlFor="email"
+                        className="block text-sm font-medium text-[#EAF4FC]"
+                      >
+                        Correo electrónico
+                      </label>
+                      <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        value={form.email}
+                        onChange={(e) => handleFieldChange("email", e.target.value)}
+                        onBlur={() => handleBlur("email")}
+                        aria-invalid={Boolean(errors.email || errors.contact)}
+                        aria-describedby={
+                          [
+                            errors.email ? "error-email" : "",
+                            errors.contact ? "error-contact" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ") || undefined
+                        }
+                        placeholder="correo@ejemplo.com"
+                        className={`mt-1.5 block w-full rounded-md border px-3.5 py-2.5 text-sm text-[#1a2433] shadow-2xs transition-colors ${
+                          errors.email || errors.contact
+                            ? "border-rose-400 bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-400/30"
+                            : "border-white/20 bg-white focus:border-[#E3B963] focus:outline-none focus:ring-2 focus:ring-[#E3B963]/30"
+                        }`}
+                      />
+                      {errors.email && (
+                        <p
+                          id="error-email"
+                          role="alert"
+                          className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-300"
+                        >
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Error: {errors.email}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {errors.contact && (
                     <p
-                      id="error-email"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-rose-300"
+                      id="error-contact"
+                      role="alert"
+                      className="mt-3 flex items-start gap-1.5 text-xs text-rose-300"
                     >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{errors.email}</span>
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Error: {errors.contact}</span>
                     </p>
                   )}
-                </div>
+                </fieldset>
 
-                {/* Número de WhatsApp */}
-                <div>
-                  <label
-                    htmlFor="whatsapp"
-                    className="block text-sm font-medium text-[#EAF4FC]"
-                  >
-                    Número de WhatsApp <span className="text-rose-300">*</span>
-                  </label>
-                  <input
-                    id="whatsapp"
-                    name="whatsapp"
-                    type="tel"
-                    autoComplete="tel"
-                    value={form.whatsapp}
-                    onChange={(e) => handleFieldChange("whatsapp", e.target.value)}
-                    onBlur={() => handleBlur("whatsapp")}
-                    aria-invalid={Boolean(errors.whatsapp)}
-                    aria-describedby={errors.whatsapp ? "error-whatsapp" : undefined}
-                    placeholder="Ej. +1 809 555 0100"
-                    className={`mt-1.5 block w-full rounded-md border px-3.5 py-2.5 text-sm text-[#1a2433] shadow-2xs transition-colors ${
-                      errors.whatsapp
-                        ? "border-rose-400 bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-400/30"
-                        : "border-white/20 bg-white focus:border-[#E3B963] focus:outline-none focus:ring-2 focus:ring-[#E3B963]/30"
-                    }`}
-                  />
-                  {errors.whatsapp && (
-                    <p
-                      id="error-whatsapp"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-rose-300"
-                    >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{errors.whatsapp}</span>
-                    </p>
-                  )}
-                </div>
-
-                {/* País de residencia */}
-                <div>
-                  <label
-                    htmlFor="country"
-                    className="block text-sm font-medium text-[#EAF4FC]"
-                  >
-                    País de residencia <span className="text-rose-300">*</span>
-                  </label>
-                  <input
-                    id="country"
-                    name="country"
-                    type="text"
-                    autoComplete="country-name"
-                    value={form.country}
-                    onChange={(e) => handleFieldChange("country", e.target.value)}
-                    aria-invalid={Boolean(errors.country)}
-                    aria-describedby={errors.country ? "error-country" : undefined}
-                    placeholder="Ej. República Dominicana"
-                    className={`mt-1.5 block w-full rounded-md border px-3.5 py-2.5 text-sm text-[#1a2433] shadow-2xs transition-colors ${
-                      errors.country
-                        ? "border-rose-400 bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-400/30"
-                        : "border-white/20 bg-white focus:border-[#E3B963] focus:outline-none focus:ring-2 focus:ring-[#E3B963]/30"
-                    }`}
-                  />
-                  {errors.country && (
-                    <p
-                      id="error-country"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-rose-300"
-                    >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{errors.country}</span>
-                    </p>
-                  )}
-                </div>
-
-                {/* Servicio de interés */}
+                {/* 3. Servicio de interés */}
                 <div>
                   <label
                     htmlFor="service"
@@ -474,6 +523,7 @@ export function AdvisoryFormSection({
                   <select
                     id="service"
                     name="service"
+                    required
                     value={form.service}
                     onChange={(e) => handleFieldChange("service", e.target.value)}
                     aria-invalid={Boolean(errors.service)}
@@ -493,65 +543,33 @@ export function AdvisoryFormSection({
                   {errors.service && (
                     <p
                       id="error-service"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-rose-300"
+                      role="alert"
+                      className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-300"
                     >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{errors.service}</span>
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Error: {errors.service}</span>
                     </p>
                   )}
                 </div>
 
-                {/* Destino */}
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="destination"
-                    className="block text-sm font-medium text-[#EAF4FC]"
-                  >
-                    Destino <span className="text-rose-300">*</span>
-                  </label>
-                  <input
-                    id="destination"
-                    name="destination"
-                    type="text"
-                    value={form.destination}
-                    onChange={(e) => handleFieldChange("destination", e.target.value)}
-                    aria-invalid={Boolean(errors.destination)}
-                    aria-describedby={errors.destination ? "error-destination" : undefined}
-                    placeholder="Ej. Punta Cana, Estados Unidos, España"
-                    className={`mt-1.5 block w-full rounded-md border px-3.5 py-2.5 text-sm text-[#1a2433] shadow-2xs transition-colors ${
-                      errors.destination
-                        ? "border-rose-400 bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-400/30"
-                        : "border-white/20 bg-white focus:border-[#E3B963] focus:outline-none focus:ring-2 focus:ring-[#E3B963]/30"
-                    }`}
-                  />
-                  {errors.destination && (
-                    <p
-                      id="error-destination"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-rose-300"
-                    >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{errors.destination}</span>
-                    </p>
-                  )}
-                </div>
-
-                {/* Descripción de la solicitud */}
-                <div className="sm:col-span-2">
+                {/* 4. Mensaje */}
+                <div>
                   <label
                     htmlFor="description"
                     className="block text-sm font-medium text-[#EAF4FC]"
                   >
-                    Descripción de la solicitud <span className="text-rose-300">*</span>
+                    Mensaje <span className="text-rose-300">*</span>
                   </label>
                   <textarea
                     id="description"
                     name="description"
+                    required
                     rows={4}
                     value={form.description}
                     onChange={(e) => handleFieldChange("description", e.target.value)}
                     aria-invalid={Boolean(errors.description)}
                     aria-describedby={errors.description ? "error-description" : undefined}
-                    placeholder="Cuéntanos fechas estimadas, cantidad de personas o el tipo de orientación que necesitas..."
+                    placeholder="Cuéntanos brevemente qué necesitas."
                     className={`mt-1.5 block w-full rounded-md border px-3.5 py-2.5 text-sm text-[#1a2433] shadow-2xs transition-colors ${
                       errors.description
                         ? "border-rose-400 bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-400/30"
@@ -561,16 +579,91 @@ export function AdvisoryFormSection({
                   {errors.description && (
                     <p
                       id="error-description"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-rose-300"
+                      role="alert"
+                      className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-300"
                     >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{errors.description}</span>
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Error: {errors.description}</span>
                     </p>
                   )}
                 </div>
 
-                {/* Aceptación de tratamiento de datos */}
-                <div className="sm:col-span-2">
+                {/* 5. Datos adicionales — opcional */}
+                <div className="rounded-xl border border-white/15 bg-white/[0.04]">
+                  <button
+                    id="additional-fields-toggle"
+                    type="button"
+                    aria-expanded={showAdditional}
+                    aria-controls="additional-fields-panel"
+                    onClick={() => setAdditionalToggled(!showAdditional)}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-[#EAF4FC] transition-colors hover:bg-white/[0.04] hover:text-white"
+                  >
+                    <span>Datos adicionales — opcional</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#E3B963] transition-transform duration-300 motion-reduce:transition-none ${
+                        showAdditional ? "rotate-180" : "rotate-0"
+                      }`}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  <div
+                    id="additional-fields-panel"
+                    aria-hidden={!showAdditional}
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                      showAdditional
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="grid grid-cols-1 gap-4 border-t border-white/10 px-4 pt-4 pb-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="country"
+                            className="block text-sm font-medium text-[#EAF4FC]"
+                          >
+                            País de residencia
+                          </label>
+                          <input
+                            id="country"
+                            name="country"
+                            type="text"
+                            autoComplete="country-name"
+                            tabIndex={showAdditional ? 0 : -1}
+                            value={form.country}
+                            onChange={(e) => handleFieldChange("country", e.target.value)}
+                            placeholder="Ej. República Dominicana"
+                            className="mt-1.5 block w-full rounded-md border border-white/20 bg-white px-3.5 py-2.5 text-sm text-[#1a2433] shadow-2xs transition-colors focus:border-[#E3B963] focus:outline-none focus:ring-2 focus:ring-[#E3B963]/30"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="destination"
+                            className="block text-sm font-medium text-[#EAF4FC]"
+                          >
+                            Destino
+                          </label>
+                          <input
+                            id="destination"
+                            name="destination"
+                            type="text"
+                            tabIndex={showAdditional ? 0 : -1}
+                            value={form.destination}
+                            onChange={(e) => handleFieldChange("destination", e.target.value)}
+                            placeholder="Ej. Punta Cana, Estados Unidos, España"
+                            className="mt-1.5 block w-full rounded-md border border-white/20 bg-white px-3.5 py-2.5 text-sm text-[#1a2433] shadow-2xs transition-colors focus:border-[#E3B963] focus:outline-none focus:ring-2 focus:ring-[#E3B963]/30"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 6. Aceptación de tratamiento de datos */}
+                <div>
                   <label className="flex items-start gap-2.5 text-xs text-[#EAF4FC]/85 cursor-pointer">
                     <input
                       id="acceptPrivacy"
@@ -606,10 +699,11 @@ export function AdvisoryFormSection({
                   {errors.acceptPrivacy && (
                     <p
                       id="error-acceptPrivacy"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-rose-300"
+                      role="alert"
+                      className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-300"
                     >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{errors.acceptPrivacy}</span>
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Error: {errors.acceptPrivacy}</span>
                     </p>
                   )}
                 </div>
@@ -650,10 +744,10 @@ export function AdvisoryFormSection({
                   type="submit"
                   variant="whatsapp"
                   intensity="completa"
-                  className="flex-1"
+                  className="w-full sm:flex-1"
                 >
                   <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                  <span>Enviar por WhatsApp</span>
+                  <span>Continuar en WhatsApp</span>
                 </BtnAvion>
 
                 <BtnAvion
@@ -661,11 +755,17 @@ export function AdvisoryFormSection({
                   variant="gmail"
                   intensity="ligera"
                   onClick={() => handleDispatch("email")}
+                  className="w-full sm:w-auto"
                 >
                   <GmailIcon className="h-4 w-4 shrink-0" />
-                  <span>Enviar por correo</span>
+                  <span>Continuar por correo</span>
                 </BtnAvion>
               </div>
+
+              <p className="mt-3 text-xs leading-relaxed text-[#EAF4FC]/75">
+                Se abrirá WhatsApp o tu aplicación de correo con un mensaje
+                preparado. Revísalo y envíalo desde allí.
+              </p>
             </form>
           </RevealOnScroll>
         </div>

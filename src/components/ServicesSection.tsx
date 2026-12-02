@@ -134,7 +134,9 @@ export function ServicesSection({ onSelectAdvisory }: ServicesSectionProps) {
                           ? "(max-width: 1024px) 100vw, 45vw"
                           : "(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                       }
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+                        isFeatured ? "object-[50%_55%] lg:object-center" : "object-center"
+                      }`}
                     />
                     <div
                       aria-hidden="true"

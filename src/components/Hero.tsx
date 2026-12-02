@@ -74,8 +74,8 @@ export function Hero() {
       />
 
       {/* Contenido principal alineado sobre el eje izquierdo de 1280px */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pt-24 pb-6 sm:px-6 sm:pt-28 sm:pb-7 lg:px-8 lg:pt-32 lg:pb-8">
-        <div className="my-auto max-w-[650px] space-y-5 py-4 sm:py-6 hero-fade-up">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pt-24 pb-7 sm:px-6 sm:pt-28 sm:pb-8 lg:px-8 lg:pt-32 lg:pb-9">
+        <div className="hero-main-block my-auto max-w-[650px] space-y-5 py-4 sm:py-6 hero-fade-up">
           {/* Cápsula de ubicación */}
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#081C38]/55 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FAF7F2] backdrop-blur-sm sm:text-xs">
@@ -155,7 +155,7 @@ export function Hero() {
             </div>
           </div>
 
-          <p className="mt-3 max-w-[calc(100%-3.75rem)] text-[11px] leading-relaxed text-white/85 drop-shadow-[0_1px_6px_rgba(6,24,48,0.7)] sm:text-xs lg:max-w-4xl">
+          <p className="mt-3.5 inline-block w-fit max-w-[calc(100%-4.25rem)] rounded-lg border border-white/10 bg-[#061830]/50 px-3 py-2 text-[13px] leading-[1.5] text-white/95 backdrop-blur-xs md:max-w-[min(56rem,calc(100%-4.75rem))] md:text-[14px]">
             Asesoría privada independiente. La resolución de visas es facultad
             exclusiva de las autoridades consulares correspondientes.
           </p>

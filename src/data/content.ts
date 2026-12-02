@@ -99,8 +99,8 @@ export const SERVICES: ServiceItem[] = [
     ],
     transparencyNote:
       "Traveldom Soluciones brinda asesoría privada e independiente. No representamos a ninguna embajada o consulado y no garantizamos la aprobación de visas, ya que toda decisión corresponde exclusivamente a las autoridades competentes.",
-    image: "/images/service-visa-turista.jpg",
-    imageAlt: "Pasaporte abierto con sellos de viaje y visa internacional",
+    image: "/images/solicitud-visa-traveldom.webp",
+    imageAlt: "Pasaporte y documentos organizados para preparar una solicitud de visa.",
     formServiceValue: "Visa Estados Unidos",
     iconName: "FileCheck2",
   },
@@ -302,7 +302,7 @@ export const PACKAGES: PackageItem[] = [
     categoryLabel: "Caribe y Playas",
     description:
       "Escapadas diseñadas para disfrutar las playas de Punta Cana, Bávaro, Bayahíbe, Puerto Plata o el encanto histórico de Santo Domingo.",
-    duration: "Duración editable (ej. 3 a 7 noches)",
+    duration: "Duración según itinerario",
     includedServices: [
       "Opciones de alojamiento según presupuesto y estilo",
       "Orientación de traslados aeropuerto - hotel",
@@ -320,7 +320,7 @@ export const PACKAGES: PackageItem[] = [
     categoryLabel: "Destinos Norteamérica",
     description:
       "Planificación organizada para visitar ciudades icónicas como Nueva York, Miami u Orlando, combinando asesoría de viaje y hospedaje.",
-    duration: "Duración editable según itinerario",
+    duration: "Duración según itinerario",
     includedServices: [
       "Orientación previa sobre requisitos de ingreso",
       "Propuesta de alojamiento en ubicaciones estratégicas",
@@ -338,7 +338,7 @@ export const PACKAGES: PackageItem[] = [
     categoryLabel: "España y Circuitos",
     description:
       "Experiencias culturales y urbanas por Madrid, Barcelona y otras ciudades europeas con planificación estructurada y respaldo documental.",
-    duration: "Duración editable (ej. 7 a 14 días)",
+    duration: "Duración según itinerario",
     includedServices: [
       "Diseño de ruta por ciudades de España y Europa",
       "Opciones de hoteles céntricos y traslados",

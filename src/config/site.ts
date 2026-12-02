@@ -24,19 +24,9 @@ export const siteConfig = {
     {
       name: "Instagram",
       href: "https://www.instagram.com/traveldom.soluciones/",
-      ariaLabel: "Visitar perfil oficial de Instagram de Traveldom Soluciones",
+      ariaLabel: "Instagram de Traveldom Soluciones",
     },
-    {
-      name: "Facebook",
-      href: "https://facebook.com",
-      ariaLabel: "Visitar página de Facebook de Traveldom Soluciones (enlace de ejemplo)",
-    },
-    {
-      name: "LinkedIn",
-      href: "https://linkedin.com",
-      ariaLabel: "Visitar perfil de LinkedIn de Traveldom Soluciones (enlace de ejemplo)",
-    },
-  ],
+  ] as const,
 
   navLinks: [
     { label: "Inicio", href: "#inicio" },

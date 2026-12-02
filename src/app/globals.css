@@ -150,6 +150,14 @@ textarea:focus-visible {
   animation: heroFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Desplazamiento moderado de 24 px hacia arriba del bloque principal del hero en pantallas >= 1024x800 */
+@media (min-width: 1024px) and (min-height: 800px) {
+  .hero-main-block {
+    padding-top: 0;
+    padding-bottom: 3rem;
+  }
+}
+
 /* Animación de checkmark al confirmar envío de formulario */
 @keyframes drawCheck {
   from {

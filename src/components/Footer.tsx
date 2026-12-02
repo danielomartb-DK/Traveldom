@@ -7,6 +7,16 @@ import { SocialBrandIcon, WhatsAppIcon } from "./SocialIcons";
 
 export function Footer() {
   const currentYear = 2026;
+  const validSocials = siteConfig.socials.filter((social) => {
+    const href = social.href.trim();
+    if (!href || href === "#") return false;
+    try {
+      const url = new URL(href);
+      return url.pathname !== "/" && url.pathname.length > 1;
+    } catch {
+      return false;
+    }
+  });
 
   return (
     <footer className="bg-[#102D52] text-white/90 border-t border-white/10">
@@ -133,21 +143,23 @@ export function Footer() {
               </li>
             </ul>
 
-            <div className="flex flex-wrap gap-2 pt-2">
-              {siteConfig.socials.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.ariaLabel}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/85 transition-colors hover:border-[#C9A66B]/50 hover:text-white"
-                >
-                  <SocialBrandIcon name={social.name} className="h-3.5 w-3.5 text-[#C9A66B]" />
-                  <span>{social.name}</span>
-                </a>
-              ))}
-            </div>
+            {validSocials.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-2">
+                {validSocials.map((social) => (
+                  <a
+                    key={social.name}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.ariaLabel}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/85 transition-colors hover:border-[#C9A66B]/50 hover:text-white"
+                  >
+                    <SocialBrandIcon name={social.name} className="h-3.5 w-3.5 text-[#C9A66B]" />
+                    <span>{social.name}</span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
