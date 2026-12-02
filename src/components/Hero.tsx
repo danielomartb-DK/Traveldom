@@ -37,12 +37,12 @@ export function Hero() {
     >
       {/* Fotografía de fondo limpia cubriendo todo el hero */}
       <Image
-        src="/images/hero-playa-caribe.jpg"
+        src="/images/hero-caribe-pareja.webp"
         alt=""
         fill
         preload
         sizes="100vw"
-        className="object-cover object-[75%_center] sm:object-center"
+        className="object-cover object-[76%_center] sm:object-center"
       />
 
       {/* Degradado superior para contraste de la cabecera */}
