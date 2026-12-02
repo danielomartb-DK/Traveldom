@@ -113,7 +113,7 @@ export function HotelsSection({ onConsultHotel }: HotelsSectionProps) {
                         {hotel.name}
                       </h3>
 
-                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#EAF4FC]/85">
+                      <p className="mt-2 text-sm leading-relaxed text-[#EAF4FC]/85">
                         {hotel.description}
                       </p>
 
@@ -122,12 +122,12 @@ export function HotelsSection({ onConsultHotel }: HotelsSectionProps) {
                         className="mt-3.5 space-y-1.5 border-t border-white/15 pt-3 text-xs font-medium text-[#EAF4FC]"
                       >
                         {highlights.map((item) => (
-                          <li key={item} className="flex items-center gap-2">
+                          <li key={item} className="flex items-start gap-2">
                             <span
                               aria-hidden="true"
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E3B963]"
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E3B963]"
                             />
-                            <span className="truncate">{item}</span>
+                            <span>{item}</span>
                           </li>
                         ))}
                       </ul>

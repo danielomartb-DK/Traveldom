@@ -73,12 +73,12 @@ export function Hero() {
         }}
       />
 
-      {/* Contenido principal alineado sobre el eje izquierdo de 1280px */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pt-24 pb-7 sm:px-6 sm:pt-28 sm:pb-8 lg:px-8 lg:pt-32 lg:pb-9">
-        <div className="hero-main-block my-auto max-w-[650px] space-y-5 py-4 sm:py-6 hero-fade-up">
+      {/* Contenido principal alineado sobre el eje izquierdo de 1280px y adaptable a portátiles de 15.6" */}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pt-22 pb-6 sm:px-6 sm:pt-24 sm:pb-7 lg:px-8 lg:pt-[clamp(5.25rem,10.5vh,7.5rem)] lg:pb-[clamp(1rem,2.4vh,2.25rem)]">
+        <div className="hero-main-block my-auto max-w-[650px] space-y-3.5 py-2 sm:space-y-4 sm:py-3 lg:space-y-[clamp(0.65rem,1.6vh,1.25rem)] lg:py-[clamp(0.25rem,1.1vh,1.5rem)] hero-fade-up">
           {/* Cápsula de ubicación */}
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#081C38]/55 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FAF7F2] backdrop-blur-sm sm:text-xs">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#081C38]/55 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FAF7F2] backdrop-blur-sm sm:py-1.5 sm:text-xs">
               <MapPin
                 className="h-3.5 w-3.5 shrink-0 text-[#E3B963]"
                 strokeWidth={2.2}
@@ -88,9 +88,9 @@ export function Hero() {
             </span>
           </div>
 
-          {/* Titular principal */}
+          {/* Titular principal fluido respecto al ancho y alto útil */}
           <h1
-            className="font-[family-name:var(--font-poppins)] text-[clamp(2rem,1.45rem+2.8vw,4rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white drop-shadow-[0_2px_14px_rgba(6,24,48,0.45)] lg:leading-[1.06]"
+            className="font-[family-name:var(--font-poppins)] text-[clamp(2rem,min(1.45rem+2.8vw,0.8rem+5.5vh),4rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white drop-shadow-[0_2px_14px_rgba(6,24,48,0.45)] lg:leading-[1.06]"
             style={{ textWrap: "normal" }}
           >
             <span className="lg:block">Tu próximo viaje</span>{" "}
@@ -101,18 +101,18 @@ export function Hero() {
           </h1>
 
           {/* Descripción */}
-          <p className="max-w-[33rem] text-[15.5px] leading-relaxed text-white/90 drop-shadow-[0_1px_8px_rgba(6,24,48,0.45)] sm:text-[17px] lg:text-[18px]">
+          <p className="max-w-[33rem] text-[15px] leading-relaxed text-white/90 drop-shadow-[0_1px_8px_rgba(6,24,48,0.45)] sm:text-[17px] lg:text-[clamp(0.95rem,1.9vh,1.125rem)]">
             Asesoría de viajes, orientación sobre visas y experiencias diseñadas
             desde República Dominicana.
           </p>
 
           {/* Botones de acción */}
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:gap-4">
+          <div className="flex flex-col gap-3 pt-0.5 sm:flex-row sm:items-center sm:gap-4">
             <BtnAvion
               href="#contacto"
               variant="primario"
               intensity="completa"
-              className="w-full sm:w-auto !min-h-[50px] sm:!min-h-[52px] !px-7 !font-semibold !text-[#081C38]"
+              className="w-full sm:w-auto !min-h-[clamp(44px,5.8vh,52px)] !px-7 !font-semibold !text-[#081C38]"
             >
               Solicita asesoría
             </BtnAvion>
@@ -121,7 +121,7 @@ export function Hero() {
               href="#servicios"
               variant="secundario"
               intensity="completa"
-              className="w-full sm:w-auto !min-h-[50px] sm:!min-h-[52px] !px-7 !border !border-white/55 !bg-[#081C38]/45 !font-medium !text-white !shadow-none backdrop-blur-md hover:!border-white hover:!bg-[#081C38]/70"
+              className="w-full sm:w-auto !min-h-[clamp(44px,5.8vh,52px)] !px-7 !border !border-white/55 !bg-[#081C38]/45 !font-medium !text-white !shadow-none backdrop-blur-md hover:!border-white hover:!bg-[#081C38]/70"
             >
               Conoce nuestros servicios
             </BtnAvion>
@@ -129,9 +129,9 @@ export function Hero() {
         </div>
 
         {/* Franja inferior de beneficios y aviso legal */}
-        <div className="mt-6 lg:mt-8">
-          <div className="w-full rounded-2xl border border-white/20 bg-[#081C38]/55 px-4 py-3 shadow-[0_10px_28px_rgba(4,16,34,0.28)] backdrop-blur-md lg:w-fit lg:px-5 lg:py-3.5">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/20">
+        <div className="mt-4 lg:mt-[clamp(0.5rem,1.8vh,1.75rem)]">
+          <div className="w-full rounded-2xl border border-white/20 bg-[#081C38]/55 px-4 py-2.5 shadow-[0_10px_28px_rgba(4,16,34,0.28)] backdrop-blur-md lg:w-fit lg:px-5 lg:py-[clamp(0.55rem,1.1vh,0.875rem)]">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/20">
               {HERO_BENEFITS.map((item, idx) => {
                 const Icon = item.icon;
                 return (
@@ -155,7 +155,7 @@ export function Hero() {
             </div>
           </div>
 
-          <p className="mt-3.5 inline-block w-fit max-w-[calc(100%-4.25rem)] rounded-lg border border-white/10 bg-[#061830]/50 px-3 py-2 text-[13px] leading-[1.5] text-white/95 backdrop-blur-xs md:max-w-[min(56rem,calc(100%-4.75rem))] md:text-[14px]">
+          <p className="mt-2.5 inline-block w-fit max-w-[calc(100%-4.25rem)] rounded-lg border border-white/10 bg-[#061830]/50 px-3 py-1.5 text-[13px] leading-[1.5] text-white/95 backdrop-blur-xs md:max-w-[min(56rem,calc(100%-4.75rem))] md:text-[14px]">
             Asesoría privada independiente. La resolución de visas es facultad
             exclusiva de las autoridades consulares correspondientes.
           </p>
